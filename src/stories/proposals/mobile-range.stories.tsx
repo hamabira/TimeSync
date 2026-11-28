@@ -9,6 +9,7 @@ import { DateRangePicker } from "@/components/date-range-picker";
 import { getMaxEndDate } from "@/lib/date-range";
 
 const initialMonth = new Date(2026, 10, 1);
+const rangeMiddleColor = "#D4D4D8";
 
 const firstMonth = new Date(2026, 0, 1);
 const lastMonth = new Date(2031, 11, 1);
@@ -18,8 +19,14 @@ function shiftMonth(month: Date, step: number) {
   return isBefore(next, firstMonth) || isAfter(next, lastMonth) ? month : next;
 }
 
-function ProposalDayButton(props: ComponentProps<typeof CalendarDayButton>) {
-  return <CalendarDayButton {...props} locale={ja} />;
+function ProposalDayButton({ style, ...props }: ComponentProps<typeof CalendarDayButton>) {
+  return (
+    <CalendarDayButton
+      {...props}
+      locale={ja}
+      style={props.modifiers.range_middle ? { ...style, backgroundColor: rangeMiddleColor } : style}
+    />
+  );
 }
 
 function MobileRangeProposal() {
