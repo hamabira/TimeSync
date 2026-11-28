@@ -6,7 +6,7 @@ import { ja } from "date-fns/locale";
 import { DayButton, NextMonthButton, PreviousMonthButton, Root, type DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon } from "lucide-react";
 
-import { touchRangeHint, touchRangeMiddleColor, useCalendarTouchRange } from "@/components/use-calendar-touch-range";
+import { calendarTouchSurface, touchRangeMiddleColor, useCalendarTouchRange } from "@/components/use-calendar-touch-range";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -209,10 +209,7 @@ export function DateRangePicker({
               ? `開始日 ${formatField(from, true)}。終了日を選ぶと期間が確定します。`
               : "開始日を選択してください。"}
           </p>
-          {enableTouchRange && (
-            <p className="mb-2 text-xs text-slate-600 md:hidden">{touchRangeHint}</p>
-          )}
-          <div ref={setCalendar} onMouseLeave={() => setHovered(undefined)}>
+          <div ref={setCalendar} className={enableTouchRange ? calendarTouchSurface : undefined} onMouseLeave={() => setHovered(undefined)}>
             <Calendar
               mode="range"
               selected={touchPreview ?? draft}

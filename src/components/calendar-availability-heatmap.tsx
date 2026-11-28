@@ -49,12 +49,7 @@ export function CalendarAvailabilityHeatmap({
   return (
     <div className="space-y-4" data-testid="calendar-availability-heatmap">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-base font-bold text-slate-800">カレンダー表示</h3>
-          <p className="mt-1 text-xs leading-5 text-slate-500">
-            数字は各日の最大参加人数です。日付を押すと、その日の最良の帯を確認できます。
-          </p>
-        </div>
+        <h3 className="text-base font-bold text-slate-800">日ごとの最大参加人数</h3>
         <div className="flex items-center gap-2 text-[11px] text-slate-500" aria-label="濃さの凡例">
           <span>少ない</span>
           {[1, 2, 3].map((count) => (
