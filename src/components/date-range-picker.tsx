@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
-import { addYears, endOfYear, format, isAfter, isBefore, isSameDay, startOfMonth, startOfYear } from "date-fns";
+import { addMonths, addYears, endOfYear, format, isAfter, isBefore, isSameDay, startOfMonth, startOfYear } from "date-fns";
 import { ja } from "date-fns/locale";
-import { DayButton, Root, type DateRange } from "react-day-picker";
+import { DayButton, NextMonthButton, PreviousMonthButton, Root, type DateRange } from "react-day-picker";
 import { Calendar as CalendarIcon } from "lucide-react";
 
+import { touchRangeHint, touchRangeMiddleColor, useCalendarTouchRange } from "@/components/use-calendar-touch-range";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 type DateRangePickerProps = {
   value: DateRange | undefined;
   onChange: (range: DateRange | undefined) => void;
+  enableTouchRange?: boolean;
 };
 
 const presets: { preset: Exclude<DateRangePreset, "today">; label: string }[] = [
@@ -68,6 +70,20 @@ function DateRangeDayButton({ className, modifiers, ...props }: ComponentProps<t
   );
 }
 
+function DateRangeTouchDayButton({ style, ...props }: ComponentProps<typeof DayButton>) {
+  return <DateRangeDayButton {...props} style={props.modifiers.range_middle
+    ? { ...style, backgroundColor: touchRangeMiddleColor }
+    : style} />;
+}
+
+function TouchPreviousMonthButton(props: ComponentProps<typeof PreviousMonthButton>) {
+  return <PreviousMonthButton {...props} data-slide-month="-1" />;
+}
+
+function TouchNextMonthButton(props: ComponentProps<typeof NextMonthButton>) {
+  return <NextMonthButton {...props} data-slide-month="1" />;
+}
+
 function FieldPart({ label, date, active }: { label: string; date: Date | undefined; active: boolean }) {
   return (
     <span
@@ -99,15 +115,20 @@ function FieldPart({ label, date, active }: { label: string; date: Date | undefi
 export function DateRangePicker({
   value,
   onChange,
+  enableTouchRange = true,
 }: DateRangePickerProps) {
   const [today] = useState(getTodayDate);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>(() => cloneDateRange(value));
   const [month, setMonth] = useState(() => startOfMonth(value?.from ?? today));
   const [hovered, setHovered] = useState<Date | undefined>();
+  const [touchPreview, setTouchPreview] = useState<DateRange>();
+  const [calendar, setCalendar] = useState<HTMLDivElement | null>(null);
   const isWide = useIsWide();
+  const startMonth = startOfYear(today);
+  const endMonth = endOfYear(addYears(today, 5));
 
-  const shown = open ? draft : value;
+  const shown = open ? touchPreview ?? draft : value;
   const from = draft?.from;
   const awaitingEnd = Boolean(from && !draft?.to);
   const maxEnd = from ? getMaxEndDate(from) : undefined;
@@ -118,14 +139,30 @@ export function DateRangePicker({
       setMonth(startOfMonth(value?.from ?? today));
     }
     setHovered(undefined);
+    setTouchPreview(undefined);
     setOpen(nextOpen);
   };
 
   const commit = (range: DateRange) => {
+    setTouchPreview(undefined);
+    setHovered(undefined);
     setDraft(range);
     onChange(range);
     setOpen(false);
   };
+
+  useCalendarTouchRange({
+    calendar,
+    enabled: open && enableTouchRange,
+    onPreview: setTouchPreview,
+    onCommit: commit,
+    onMonthSlide(step) {
+      setMonth((current) => {
+        const next = addMonths(current, step);
+        return isBefore(next, startMonth) || isAfter(next, endMonth) ? current : next;
+      });
+    },
+  });
 
   const handleDay = (date: Date) => {
     const day = normalizeCalendarDate(date);
@@ -172,20 +209,23 @@ export function DateRangePicker({
               ? `開始日 ${formatField(from, true)}。終了日を選ぶと期間が確定します。`
               : "開始日を選択してください。"}
           </p>
-          <div onMouseLeave={() => setHovered(undefined)}>
+          {enableTouchRange && (
+            <p className="mb-2 text-xs text-slate-600 md:hidden">{touchRangeHint}</p>
+          )}
+          <div ref={setCalendar} onMouseLeave={() => setHovered(undefined)}>
             <Calendar
               mode="range"
-              selected={draft}
+              selected={touchPreview ?? draft}
               onSelect={(_next, triggerDate) => handleDay(triggerDate)}
               month={month}
               onMonthChange={setMonth}
               numberOfMonths={isWide ? 2 : 1}
-              startMonth={startOfYear(today)}
-              endMonth={endOfYear(addYears(today, 5))}
+              startMonth={startMonth}
+              endMonth={endMonth}
               today={today}
-              disabled={awaitingEnd && maxEnd ? { after: maxEnd } : undefined}
+              disabled={!touchPreview && awaitingEnd && maxEnd ? { after: maxEnd } : undefined}
               onDayMouseEnter={setHovered}
-              modifiers={preview ? { preview } : undefined}
+              modifiers={preview && !touchPreview ? { preview } : undefined}
               modifiersClassNames={{ preview: "date-range-preview" }}
               locale={ja}
               showOutsideDays={false}
@@ -207,7 +247,7 @@ export function DateRangePicker({
                     .join("、"),
               }}
               className="date-range-calendar p-0 [--cell-size:min(2.75rem,calc((100vw-2.5rem)/7))]"
-              components={{ Root, DayButton: DateRangeDayButton }}
+              components={{ Root, DayButton: enableTouchRange ? DateRangeTouchDayButton : DateRangeDayButton, PreviousMonthButton: TouchPreviousMonthButton, NextMonthButton: TouchNextMonthButton }}
               classNames={{
                 caption_label: "text-base font-semibold select-none",
                 today: "date-range-today",
