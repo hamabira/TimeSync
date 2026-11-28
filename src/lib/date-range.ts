@@ -1,4 +1,4 @@
-import { addDays, addMonths, differenceInCalendarDays, subDays } from "date-fns";
+import { addDays, addMonths, differenceInCalendarDays, isAfter, subDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 
 export type DateRangePreset = "today" | "week" | "twoWeeks" | "month";
@@ -31,6 +31,13 @@ export function getPresetDateRange(
 
 export function getMaxEndDate(startDate: Date) {
   return addMonths(normalizeCalendarDate(startDate), 3);
+}
+
+export function getCalendarDragRange(anchor: Date, over: Date): DateRange | undefined {
+  const a = normalizeCalendarDate(anchor);
+  const b = normalizeCalendarDate(over);
+  const [from, to] = isAfter(a, b) ? [b, a] : [a, b];
+  return isAfter(to, getMaxEndDate(from)) ? undefined : { from, to };
 }
 
 export function getDateRangeDays(range: DateRange | undefined) {

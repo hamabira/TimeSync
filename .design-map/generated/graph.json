@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-27T18:06:07.248272+00:00",
+  "generatedAt": "2026-11-28T15:24:40.684095+00:00",
   "project": {
     "name": "akimatch",
     "root": "."
@@ -770,6 +770,19 @@
       "path": "src/app/manifest.ts"
     },
     {
+      "id": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "kind": "file",
+      "label": "mobile-range.stories.tsx",
+      "description": "Source file src/stories/proposals/mobile-range.stories.tsx",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "source": {
+        "file": "src/stories/proposals/mobile-range.stories.tsx",
+        "line": null
+      },
+      "path": "src/stories/proposals/mobile-range.stories.tsx"
+    },
+    {
       "id": "file:next-config-ts:a0c2fdd2",
       "kind": "file",
       "label": "next.config.ts",
@@ -1236,6 +1249,19 @@
         "line": null
       },
       "path": "src/app/e/[id]/types.ts"
+    },
+    {
+      "id": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "kind": "file",
+      "label": "use-calendar-touch-range.ts",
+      "description": "Source file src/components/use-calendar-touch-range.ts",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "source": {
+        "file": "src/components/use-calendar-touch-range.ts",
+        "line": null
+      },
+      "path": "src/components/use-calendar-touch-range.ts"
     },
     {
       "id": "file:src-lib-utils-ts:b64d1893",
@@ -4682,7 +4708,7 @@
       "evidence": [
         {
           "file": "src/components/date-range-picker.tsx",
-          "line": 9
+          "line": 10
         }
       ],
       "metadata": {
@@ -4701,7 +4727,7 @@
       "evidence": [
         {
           "file": "src/components/date-range-picker.tsx",
-          "line": 10
+          "line": 11
         }
       ],
       "metadata": {
@@ -4720,12 +4746,31 @@
       "evidence": [
         {
           "file": "src/components/date-range-picker.tsx",
-          "line": 11
+          "line": 12
         }
       ],
       "metadata": {
         "resolution": "file",
         "specifier": "@/components/ui/popover"
+      }
+    },
+    {
+      "id": "edge:file-src-components-date-range-picker-tsx-008c363c-imports-file-src-comp:314ecffb",
+      "from": "file:src-components-date-range-picker-tsx:008c363c",
+      "to": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/components/date-range-picker.tsx",
+          "line": 9
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/components/use-calendar-touch-range"
       }
     },
     {
@@ -4739,7 +4784,7 @@
       "evidence": [
         {
           "file": "src/components/date-range-picker.tsx",
-          "line": 12
+          "line": 13
         }
       ],
       "metadata": {
@@ -4758,7 +4803,7 @@
       "evidence": [
         {
           "file": "src/components/date-range-picker.tsx",
-          "line": 20
+          "line": 21
         }
       ],
       "metadata": {
@@ -5423,6 +5468,85 @@
         {
           "file": "src/components/ui/textarea.tsx",
           "line": 1
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "react",
+        "package": "react"
+      }
+    },
+    {
+      "id": "edge:file-src-components-use-calendar-touch-range-ts-5d471092-imports-file-sr:893820b5",
+      "from": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "to": "file:src-lib-date-range-ts:cff03895",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/components/use-calendar-touch-range.ts",
+          "line": 6
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/lib/date-range"
+      }
+    },
+    {
+      "id": "edge:file-src-components-use-calendar-touch-range-ts-5d471092-imports-package:1cfed907",
+      "from": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "to": "package:date-fns:c321bc86",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/components/use-calendar-touch-range.ts",
+          "line": 4
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "date-fns",
+        "package": "date-fns"
+      }
+    },
+    {
+      "id": "edge:file-src-components-use-calendar-touch-range-ts-5d471092-imports-package:0ac06463",
+      "from": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "to": "package:react-day-picker:f36c1b74",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/components/use-calendar-touch-range.ts",
+          "line": 5
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "react-day-picker",
+        "package": "react-day-picker"
+      }
+    },
+    {
+      "id": "edge:file-src-components-use-calendar-touch-range-ts-5d471092-imports-package:2929a807",
+      "from": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "to": "package:react:6b810c90",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/components/use-calendar-touch-range.ts",
+          "line": 3
         }
       ],
       "metadata": {
@@ -6824,6 +6948,162 @@
         "resolution": "package",
         "specifier": "react",
         "package": "react"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-fil:2cba6aca",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "file:src-components-date-range-picker-tsx:008c363c",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 8
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/components/date-range-picker"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-fil:4579a80f",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "file:src-components-ui-calendar-tsx:f35c0af6",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 7
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/components/ui/calendar"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-fil:2eddc902",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "file:src-components-use-calendar-touch-range-ts:5d471092",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 9
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/components/use-calendar-touch-range"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-fil:64648075",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "file:src-lib-date-range-ts:cff03895",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 10
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "@/lib/date-range"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-pac:215724ec",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "package:date-fns:c321bc86",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 4
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "date-fns/locale",
+        "package": "date-fns"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-pac:fc9834ba",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "package:react-day-picker:f36c1b74",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 5
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "react-day-picker",
+        "package": "react-day-picker"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-pac:f79de296",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "package:react:6b810c90",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 1
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "react",
+        "package": "react"
+      }
+    },
+    {
+      "id": "edge:file-src-stories-proposals-mobile-range-stories-tsx-2242f4a3-imports-pac:cd2d4f93",
+      "from": "file:src-stories-proposals-mobile-range-stories-tsx:2242f4a3",
+      "to": "package:storybook-nextjs-vite:97c66b71",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "src/stories/proposals/mobile-range.stories.tsx",
+          "line": 2
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "@storybook/nextjs-vite",
+        "package": "@storybook/nextjs-vite"
       }
     },
     {
