@@ -178,7 +178,7 @@ GitHub のリポジトリ設定で `Settings` → `Secrets and variables` → `A
 
 #### リポジトリで確認できる範囲
 
-- アプリ側は Server Actions の body size を `100kb` に制限し、固定20件の回答上限は設けず、イベントは最大 `100` 参加者・`2,000` slotです。
+- アプリ側は Server Actions の body size を `128 KiB` に制限し、固定20件の回答上限は設けず、イベントは最大 `100` 参加者・`2,000` slotです。
 - 参加者数とslot数のイベント単位上限は、D1 migrationのSQLite triggerでも強制します。
 - GitHub Actionsの `Check` job は、main向けのPull Requestとmainへのpushで `pnpm lint`、`pnpm test`、`pnpm build`、OpenNext Cloudflare build、`wrangler deploy --dry-run` を実行します。
 - D1 migrationの本番適用は自動ではなく、次の手動手順で行います。

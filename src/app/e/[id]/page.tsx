@@ -73,6 +73,7 @@ export default function EventPage() {
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [userName, setUserName] = useState("");
   const [timeSlots, setTimeSlots] = useState<TimeSlotDraft[]>([]);
+  const deselectedSlots = useRef(new Map<DateOnly, TimeSlotDraft[]>());
   const [highlightedKey, setHighlightedKey] = useState<string | null>(null);
   const [selectedBandTarget, setSelectedBand] = useState<Pick<TimeBandSegment, "date" | "startHour"> | null>(null);
   const [expandedSelectedBand, setExpandedSelectedBand] = useState(false);
@@ -193,22 +194,32 @@ export default function EventPage() {
     const nextDates = dates ?? [];
     const normalizedDateKeys = [...new Set(nextDates.map((date) => dateToDateOnly(date)))].sort();
 
-    const kept = timeSlots.filter((slot) =>
-      normalizedDateKeys.includes(slot.date)
-    );
+    const selected = new Set(normalizedDateKeys);
+    for (const date of selectedDateKeys) {
+      if (!selected.has(date)) {
+        deselectedSlots.current.set(date, timeSlots.filter((slot) => slot.date === date));
+      }
+    }
 
-    const keptDates = new Set(kept.map((slot) => slot.date));
-    const additions = normalizedDateKeys
-      .filter((date) => !keptDates.has(date))
-      .slice(0, Math.max(0, MAX_RESPONSE_SLOTS - kept.length))
-      .map((date) => createDefaultSlot(date));
-    const nextSlots = [...kept, ...additions];
+    const nextSlots = timeSlots.filter((slot) => selected.has(slot.date));
+    const keptDates = new Set(nextSlots.map((slot) => slot.date));
+    let exceedsLimit = false;
+    for (const date of normalizedDateKeys) {
+      if (keptDates.has(date)) continue;
+      const slots = deselectedSlots.current.get(date) ?? [createDefaultSlot(date)];
+      if (nextSlots.length + slots.length > MAX_RESPONSE_SLOTS) {
+        exceedsLimit = true;
+        continue;
+      }
+      nextSlots.push(...slots);
+      deselectedSlots.current.delete(date);
+    }
     const retainedSlotIds = new Set(nextSlots.map((slot) => slot.id));
     setSlotErrors((previous) =>
       Object.fromEntries(Object.entries(previous).filter(([slotId]) => retainedSlotIds.has(slotId)))
     );
 
-    if (nextSlots.length < normalizedDateKeys.length) {
+    if (exceedsLimit) {
       setNotice({
         type: "error",
         message: `時間帯は${MAX_RESPONSE_SLOTS.toLocaleString("ja-JP")}件以内で選択してください。`,
@@ -272,6 +283,7 @@ export default function EventPage() {
       ...slot,
       id: crypto.randomUUID(),
     }));
+    deselectedSlots.current.clear();
     setTimeSlots(loadedSlots);
     setSavedDraftKey(createResponseDraftKey(userName, loadedSlots));
     setSlotErrors({});
@@ -373,6 +385,7 @@ export default function EventPage() {
         return;
       }
 
+      deselectedSlots.current.clear();
       setSavedDraftKey(createResponseDraftKey(normalizedName, submittedSlots));
       setHasSavedResponse(true);
       const submittedParticipant = {
