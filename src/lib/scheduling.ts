@@ -222,46 +222,43 @@ function buildRowSegments(date: DateOnly, cells: TimeBandCell[]): TimeBandSegmen
 }
 
 export function buildTimeBandRows(participants: ParticipantRecord[]): TimeBandRow[] {
-  const dateSet = new Set<DateOnly>();
+  const attendeesByDate = new Map<DateOnly, string[][]>();
 
-  participants.forEach((participant) => {
-    participant.timeSlots.forEach((slot) => {
-      dateSet.add(slot.date);
-    });
-  });
+  for (const participant of participants) {
+    // Union this person's slots minute by minute before testing whole hours.
+    const minutesByDate = new Map<DateOnly, Uint8Array>();
+    for (const slot of participant.timeSlots) {
+      let minutes = minutesByDate.get(slot.date);
+      if (!minutes) {
+        minutes = new Uint8Array(24 * 60);
+        minutesByDate.set(slot.date, minutes);
+      }
+      const range = parseTimeRange(slot.startTime, slot.endTime);
+      if (range) minutes.fill(1, range.startMinutes, range.endMinutes);
+    }
 
-  return [...dateSet]
-    .sort()
-    .map((date) => {
-      const cells = SCHEDULE_HOURS.map((hour) => {
-        const attendeeNames = participants
-          .filter((participant) =>
-            participant.timeSlots.some((slot) => {
-              if (slot.date !== date) {
-                return false;
-              }
+    for (const [date, minutes] of minutesByDate) {
+      let hours = attendeesByDate.get(date);
+      if (!hours) {
+        hours = SCHEDULE_HOURS.map(() => []);
+        attendeesByDate.set(date, hours);
+      }
+      for (const hour of SCHEDULE_HOURS) {
+        if (!minutes.subarray(hour * 60, (hour + 1) * 60).includes(0)) {
+          hours[hour].push(participant.name);
+        }
+      }
+    }
+  }
 
-              const range = parseTimeRange(slot.startTime, slot.endTime);
-
-              if (!range) {
-                return false;
-              }
-
-              // その1時間にフルで参加できる場合だけカウントする(1時間単位集計)
-              return (
-                hour * 60 >= range.startMinutes && (hour + 1) * 60 <= range.endMinutes
-              );
-            })
-          )
-          .map((participant) => participant.name)
-          .sort((left, right) => left.localeCompare(right, "ja"));
-
-        return {
-          hour,
-          attendeeNames,
-          count: attendeeNames.length,
-        };
-      });
+  return [...attendeesByDate.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([date, hours]) => {
+      const cells = hours.map((attendeeNames, hour) => ({
+        hour,
+        attendeeNames: attendeeNames.sort((left, right) => left.localeCompare(right, "ja")),
+        count: attendeeNames.length,
+      }));
 
       const segments = buildRowSegments(date, cells);
       const bestSegment = segments.length > 0 ? [...segments].sort(compareSegments)[0] : null;

@@ -146,3 +146,17 @@ test("attendee names containing the display delimiter do not merge different gro
     ]
   );
 });
+
+test("adjacent and overlapping slots cover a full hour once per person and date", () => {
+  const slots = (pairs) => pairs.map(([startTime, endTime]) => ({ date, startTime, endTime }));
+  const rows = buildTimeBandRows([
+    { id: "a", name: "A", timeSlots: slots([["09:30", "10:00"], ["09:00", "09:30"]]) },
+    { id: "b", name: "B", timeSlots: slots([["09:00", "09:40"], ["09:20", "10:10"], ["09:20", "10:10"]]) },
+    { id: "c", name: "C", timeSlots: slots([["09:00", "09:29"], ["09:30", "10:00"]]) },
+    { id: "d", name: "D", timeSlots: [...slots([["09:00", "09:30"]]), { date: "2026-08-14", startTime: "09:30", endTime: "10:00" }] },
+    participant("e", "E", "09:30", "10:00"),
+  ]);
+  assert.deepEqual(rows[0].cells[9], { hour: 9, attendeeNames: ["A", "B"], count: 2 });
+  assert.equal(rows[1].bestSegment, null);
+  assert.deepEqual(buildTopSegments(rows), [{ date, startHour: 9, endHour: 10, attendeeNames: ["A", "B"], count: 2 }]);
+});

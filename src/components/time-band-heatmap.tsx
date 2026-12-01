@@ -112,13 +112,13 @@ function MobileTimeBandHeatmap({
                     title={
                       cell.count > 0
                         ? `${format(dateOnlyToDate(row.date), "M/d (E)", { locale: ja })} ${formatHourRange(cell.hour, cell.hour + 1)}: ${cell.attendeeNames.join("、")}`
-                        : `${format(dateOnlyToDate(row.date), "M/d (E)", { locale: ja })} ${formatHourRange(cell.hour, cell.hour + 1)}: 回答なし`
+                        : `${format(dateOnlyToDate(row.date), "M/d (E)", { locale: ja })} ${formatHourRange(cell.hour, cell.hour + 1)}: 参加可能な人なし`
                     }
                   >
                     <span className="sr-only">
                       {format(dateOnlyToDate(row.date), "M/d (E)", { locale: ja })} {" "}
                       {formatHourRange(cell.hour, cell.hour + 1)} {" "}
-                      {cell.count > 0 ? `${cell.count}人参加可能` : "回答なし"}
+                      {cell.count > 0 ? `${cell.count}人参加可能` : "参加可能な人なし"}
                     </span>
                     {cell.count > 0 ? (
                       <span className="flex h-full items-center justify-center text-xs font-semibold">
@@ -207,7 +207,7 @@ function DesktopTimeBandHeatmap({
                       最高 {row.bestSegment.count} 人 / {formatHourRange(row.bestSegment.startHour, row.bestSegment.endHour)}
                     </div>
                   ) : (
-                    <div className="mt-1 text-xs text-slate-400">回答のある時間帯なし</div>
+                    <div className="mt-1 text-xs text-slate-400">正時から1時間空く枠なし</div>
                   )}
                 </div>
 
@@ -231,18 +231,18 @@ function DesktopTimeBandHeatmap({
                       )}
                       aria-label={
                         dateLabel + " " + formatHourRange(cell.hour, cell.hour + 1) + ": " +
-                        (cell.count > 0 ? cell.count + "人参加可能" : "回答なし")
+                        (cell.count > 0 ? cell.count + "人参加可能" : "参加可能な人なし")
                       }
                       title={
                         cell.count > 0
                           ? `${dateLabel} ${formatHourRange(cell.hour, cell.hour + 1)}: ${cell.attendeeNames.join("、")}`
-                          : `${dateLabel} ${formatHourRange(cell.hour, cell.hour + 1)}: 回答なし`
+                          : `${dateLabel} ${formatHourRange(cell.hour, cell.hour + 1)}: 参加可能な人なし`
                       }
                     >
                       <span className="sr-only">
                         {dateLabel} {" "}
                         {formatHourRange(cell.hour, cell.hour + 1)}{" "}
-                        {cell.count > 0 ? `${cell.count}人参加可能` : "回答なし"}
+                        {cell.count > 0 ? `${cell.count}人参加可能` : "参加可能な人なし"}
                       </span>
                       {cell.count > 0 ? (
                         <span className="flex h-full items-center justify-center text-xs font-semibold">
