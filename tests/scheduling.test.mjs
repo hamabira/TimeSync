@@ -160,3 +160,16 @@ test("adjacent and overlapping slots cover a full hour once per person and date"
   assert.equal(rows[1].bestSegment, null);
   assert.deepEqual(buildTopSegments(rows), [{ date, startHour: 9, endHour: 10, attendeeNames: ["A", "B"], count: 2 }]);
 });
+
+test("an explicit all-day response covers all 24 hourly cells and counts once", () => {
+  assert.deepEqual(parseTimeRange("00:00", "24:00"), { startMinutes: 0, endMinutes: 1440 });
+  assert.equal(parseTimeRange("00:00", "00:00"), null);
+  assert.equal(parseTimeRange("24:00", "09:00"), null);
+  const p = participant("a", "A", "00:00", "24:00");
+  p.timeSlots.push({ date, startTime: "23:00", endTime: "00:00" });
+  const [row] = buildTimeBandRows([p]);
+  assert.deepEqual(row.cells.map(cell => cell.count), Array(24).fill(1));
+  assert.deepEqual(buildTopSegments([row]), [
+    { date, startHour: 0, endHour: 24, attendeeNames: ["A"], count: 1 },
+  ]);
+});

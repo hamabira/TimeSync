@@ -98,7 +98,15 @@ export function timeStringToMinutes(value: string) {
   return hour * 60 + minute;
 }
 
+export function isAllDayRange(startTime: string, endTime: string) {
+  return startTime === "00:00" && endTime === "24:00";
+}
+
 export function parseTimeRange(startTime: string, endTime: string) {
+  if (isAllDayRange(startTime, endTime)) {
+    return { startMinutes: 0, endMinutes: 24 * 60 };
+  }
+
   const startMinutes = timeStringToMinutes(startTime);
   const parsedEndMinutes = timeStringToMinutes(endTime);
 
