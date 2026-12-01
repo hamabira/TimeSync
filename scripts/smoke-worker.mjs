@@ -31,7 +31,13 @@ try {
       signal: AbortSignal.timeout(15_000),
     });
     assert.equal(response.status, 200, `${path} returned ${response.status}`);
-    assert.match(await response.text(), /AkiMatch/i, `${path} is missing app content`);
+    const html = await response.text();
+    assert.match(html, /AkiMatch/i, `${path} is missing app content`);
+    if (path === "/") {
+      const rangeLabel = html.match(/aria-label="(対象期間を選択。[^"]+)"/)?.[1];
+      assert.ok(rangeLabel, "missing date range picker");
+      assert.doesNotMatch(rangeLabel, /\d{4}\/\d+\/\d+/, "date range leaked the build date into static HTML");
+    }
     console.log(`Worker smoke check passed: ${path}`);
   }
 } catch (error) {

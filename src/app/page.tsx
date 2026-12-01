@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createEvent } from "@/app/actions";
@@ -15,8 +15,15 @@ import { getPresetDateRange } from "@/lib/date-range";
 import { dateToDateOnly } from "@/lib/date-only";
 import { createEventDraftKey, usePwaDraft } from "@/lib/pwa-draft-protection";
 
+// Static HTML and hydration share the empty date display. The browser then
+// reveals the range initialized from its own local calendar.
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export default function Home() {
   const router = useRouter();
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const [eventName, setEventName] = useState("");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,23 +46,31 @@ export default function Home() {
   );
   usePwaDraft(currentDraftKey !== initialDraftKey, isSubmitting);
 
+  const trimmedName = eventName.trim();
+  const blankName = eventName.length > 0 && !trimmedName;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!eventName || !date?.from || !date?.to || isSubmitting) return;
+    if (!trimmedName || !date?.from || !date?.to || isSubmitting) return;
 
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
-      const eventId = await createEvent({
-        name: eventName,
+      const result = await createEvent({
+        name: trimmedName,
         description,
         startDate: dateToDateOnly(date.from),
         endDate: dateToDateOnly(date.to),
       });
-      router.push(`/e/${eventId}`);
+      if (!result.ok) {
+        setErrorMessage(result.error);
+        setIsSubmitting(false);
+        return;
+      }
+      router.push(`/e/${result.eventId}`);
     } catch (error) {
       console.error(error);
-      setErrorMessage(error instanceof Error ? error.message : "イベントの作成に失敗しました。");
+      setErrorMessage("イベントを作成できませんでした。通信を確認してもう一度お試しください。");
       setIsSubmitting(false);
     }
   };
@@ -74,12 +89,16 @@ export default function Home() {
                 <Label htmlFor="eventName" className="text-base font-semibold text-slate-700">
                   イベント名 <span className="text-red-500">*</span>
                 </Label>
-                <span className="text-xs text-slate-400">{eventName.length}/50</span>
+                <span id="event-name-hint" aria-live="polite" className={blankName ? "text-xs text-rose-700" : "text-xs text-slate-400"}>
+                  {blankName ? "空白以外の文字を入力してください。" : `${eventName.length}/50`}
+                </span>
               </div>
               <Input
                 id="eventName"
                 placeholder="例: プロジェクトキックオフ、週末の飲み会"
                 value={eventName}
+                aria-invalid={blankName}
+                aria-describedby="event-name-hint"
                 maxLength={50}
                 onChange={(e) => setEventName(e.target.value)}
                 required
@@ -110,7 +129,7 @@ export default function Home() {
               <Label htmlFor="event-date-range" className="text-base font-semibold text-slate-700">
                 対象期間 <span className="text-red-500">*</span>
               </Label>
-              <DateRangePicker value={date} onChange={setDate} />
+              <DateRangePicker value={hydrated ? date : undefined} onChange={setDate} />
             </div>
             </div>
           </CardContent>
@@ -136,7 +155,7 @@ export default function Home() {
             <Button
               type="submit"
               className="h-14 w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-lg font-bold shadow-md transition-all hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98]"
-              disabled={!eventName || !date?.from || !date?.to || isSubmitting}
+              disabled={!trimmedName || !date?.from || !date?.to || isSubmitting}
             >
               {isSubmitting ? "作成中..." : "イベントを作成する"}
             </Button>

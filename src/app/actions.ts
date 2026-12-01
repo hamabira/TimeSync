@@ -19,6 +19,7 @@ import {
   type DateOnly,
 } from "@/lib/date-only";
 import {
+  isAllDayRange,
   normalizeParticipantName,
   parseTimeRange,
   timeStringToMinutes,
@@ -53,29 +54,33 @@ function assertValidEventId(eventId: string) {
 
 export async function createEvent(data: CreateEventInput) {
   if (!data || typeof data.name !== "string" || typeof data.description !== "string") {
-    throw new Error("イベント情報の形式が正しくありません。");
+    return { ok: false as const, error: "イベント情報の形式が正しくありません。" };
   }
 
   const name = data.name.trim();
   const description = data.description.trim();
 
   if (!name) {
-    throw new Error("イベント名を入力してください。");
+    return { ok: false as const, error: "イベント名を入力してください。" };
   }
 
   if (name.length > 50) {
-    throw new Error("イベント名は50文字以内で入力してください。");
+    return { ok: false as const, error: "イベント名は50文字以内で入力してください。" };
   }
 
   if (description.length > 200) {
-    throw new Error("メモ・詳細は200文字以内で入力してください。");
+    return { ok: false as const, error: "メモ・詳細は200文字以内で入力してください。" };
   }
 
-  const validatedDateRange = validateDateOnlyRange(
-    data.startDate,
-    data.endDate,
-    MAX_EVENT_RANGE_DAYS
-  );
+  let validatedDateRange;
+  try {
+    validatedDateRange = validateDateOnlyRange(data.startDate, data.endDate, MAX_EVENT_RANGE_DAYS);
+  } catch (error) {
+    return {
+      ok: false as const,
+      error: error instanceof Error ? error.message : "対象期間の日付を確認してください。",
+    };
+  }
 
   const db = getDbFromRequest();
   const eventId = crypto.randomUUID();
@@ -89,7 +94,7 @@ export async function createEvent(data: CreateEventInput) {
     createdAt: new Date(),
   });
 
-  return eventId;
+  return { ok: true as const, eventId };
 }
 
 export async function getEventWithParticipants(eventId: string) {
@@ -167,7 +172,7 @@ export async function submitResponse(
     const startMinutes = timeStringToMinutes(slot.startTime);
     const endMinutes = timeStringToMinutes(slot.endTime);
 
-    if (startMinutes === null || endMinutes === null) {
+    if (startMinutes === null || (endMinutes === null && !isAllDayRange(slot.startTime, slot.endTime))) {
       throw new Error("時間帯の形式が正しくありません。");
     }
 

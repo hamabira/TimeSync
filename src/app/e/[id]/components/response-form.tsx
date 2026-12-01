@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type FormEventHandler } from "react";
+import { useId, useRef, type FormEventHandler } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { dateOnlyToDate, type DateOnly } from "@/lib/date-only";
-import { MAX_RESPONSE_SLOTS, type ParticipantRecord } from "@/lib/scheduling";
+import { isAllDayRange, MAX_RESPONSE_SLOTS, type ParticipantRecord } from "@/lib/scheduling";
 import { cn } from "@/lib/utils";
 import type { NoticeState, TimeSlotDraft, TimeSlotField } from "../types";
 
@@ -46,6 +46,31 @@ type ResponseFormProps = {
 
 function formatDateLabel(date: Date) {
   return format(date, "M月d日(E)", { locale: ja });
+}
+
+function AllDayToggle({ slot, disabled, onUpdate }: {
+  slot: TimeSlotDraft;
+  disabled: boolean;
+  onUpdate: ResponseFormProps["onUpdateTimeSlot"];
+}) {
+  const previousTimes = useRef({ startTime: "19:00", endTime: "21:00" });
+  return (
+    <label className="flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-slate-700">
+      <input
+        type="checkbox"
+        className="size-4 accent-blue-700"
+        checked={isAllDayRange(slot.startTime, slot.endTime)}
+        disabled={disabled}
+        onChange={(event) => {
+          const checked = event.target.checked;
+          if (checked) previousTimes.current = { startTime: slot.startTime, endTime: slot.endTime };
+          onUpdate(slot.id, "startTime", checked ? "00:00" : previousTimes.current.startTime);
+          onUpdate(slot.id, "endTime", checked ? "24:00" : previousTimes.current.endTime);
+        }}
+      />
+      終日（0:00〜24:00）
+    </label>
+  );
 }
 
 export function ResponseForm({
@@ -184,6 +209,7 @@ export function ResponseForm({
                           <p className="text-sm text-slate-500">時間帯がありません。追加してください。</p>
                         ) : (
                           slotsForDate.map((slot, index) => {
+                            const allDay = isAllDayRange(slot.startTime, slot.endTime);
                             const slotError = slotErrors[slot.id];
                             const errorId = id + "-slot-error-" + slot.id;
                             const startId = id + "-slot-start-" + slot.id;
@@ -194,16 +220,17 @@ export function ResponseForm({
                                 <legend className="px-1 text-xs font-semibold text-slate-700">
                                   {formatDateLabel(date)}・時間帯 {index + 1}
                                 </legend>
+                                <AllDayToggle slot={slot} disabled={isSubmitting} onUpdate={onUpdateTimeSlot} />
                                 <div className="grid grid-cols-[minmax(0,1fr)_44px] items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_44px]">
                                   <div className="col-span-2 min-w-0 space-y-1 sm:col-span-1">
                                     <Label htmlFor={startId} className="text-xs text-slate-600">開始時刻</Label>
                                     <Input
                                       id={startId}
-                                      type="time"
+                                      type={allDay ? "text" : "time"}
                                       value={slot.startTime}
                                       onChange={(event) => onUpdateTimeSlot(slot.id, "startTime", event.target.value)}
                                       className="h-11 min-w-0 w-full px-2 text-base"
-                                      disabled={isSubmitting}
+                                      disabled={isSubmitting || allDay}
                                       aria-invalid={Boolean(slotError)}
                                       aria-describedby={slotError ? errorId : undefined}
                                       aria-label={formatDateLabel(date) + " 時間帯 " + (index + 1) + " 開始時刻"}
@@ -214,11 +241,11 @@ export function ResponseForm({
                                     <Label htmlFor={endId} className="text-xs text-slate-600">終了時刻</Label>
                                     <Input
                                       id={endId}
-                                      type="time"
+                                      type={allDay ? "text" : "time"}
                                       value={slot.endTime}
                                       onChange={(event) => onUpdateTimeSlot(slot.id, "endTime", event.target.value)}
                                       className="h-11 min-w-0 w-full px-2 text-base"
-                                      disabled={isSubmitting}
+                                      disabled={isSubmitting || allDay}
                                       aria-invalid={Boolean(slotError)}
                                       aria-describedby={slotError ? errorId : undefined}
                                       aria-label={formatDateLabel(date) + " 時間帯 " + (index + 1) + " 終了時刻"}
