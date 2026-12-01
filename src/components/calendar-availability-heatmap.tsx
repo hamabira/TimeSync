@@ -117,7 +117,7 @@ export function CalendarAvailabilityHeatmap({
                         isInEvent
                           ? bestSegment
                             ? `${format(date, "M月d日 (E)", { locale: ja })}: 最大${count}人、${formatHourRange(bestSegment.startHour, bestSegment.endHour)}`
-                            : `${format(date, "M月d日 (E)", { locale: ja })}: 回答なし`
+                            : `${format(date, "M月d日 (E)", { locale: ja })}: ${row ? "回答あり・正時から1時間空く枠なし" : "回答なし"}`
                           : `${format(date, "M月d日 (E)", { locale: ja })}: 対象期間外`
                       }
                       className={cn(
@@ -134,7 +134,7 @@ export function CalendarAvailabilityHeatmap({
                       <span className="leading-none">{format(date, "d")}</span>
                       {isInEvent ? (
                         <span className="mt-1 text-[10px] font-bold leading-none">
-                          {count > 0 ? `${count}人` : "—"}
+                          {row ? `${count}人` : "—"}
                         </span>
                       ) : null}
                     </button>

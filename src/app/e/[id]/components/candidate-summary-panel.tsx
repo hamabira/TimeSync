@@ -61,6 +61,8 @@ function AttendeeChips({ names, expanded, onToggle }: AttendeeChipsProps) {
   );
 }
 
+const noFullHourMessage = "回答は届いていますが、正時から1時間続けて参加できる枠はありません。";
+
 type BestCandidateSummaryProps = {
   candidate: TimeBandSegment | null;
   participantCount: number;
@@ -89,7 +91,9 @@ export function BestCandidateSummary({
             </p>
           </>
         ) : (
-          <p className="mt-1 text-sm text-slate-700">回答が集まると、ここに候補が表示されます。</p>
+          <p className="mt-1 text-sm text-slate-700">
+            {participantCount > 0 ? noFullHourMessage : "回答が集まると、ここに候補が表示されます。"}
+          </p>
         )}
       </div>
       {candidate ? (
@@ -130,7 +134,7 @@ export function CandidateSummaryPanel({
       <CardContent className="space-y-4 pt-5">
         {candidates.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-7 text-center text-sm leading-6 text-slate-600">
-            まだ候補はありません。回答が届くと、上位の時間帯が表示されます。
+            {participantCount > 0 ? noFullHourMessage : "まだ候補はありません。回答が届くと、上位の時間帯が表示されます。"}
           </div>
         ) : (
           <ol className="space-y-3">
