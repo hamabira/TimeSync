@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T15:24:40.684095+00:00",
+  "generatedAt": "2026-12-01T18:44:01.321020+00:00",
   "project": {
     "name": "akimatch",
     "root": "."
@@ -1329,7 +1329,7 @@
         "line": null
       },
       "external": true,
-      "version": "^1.20.15"
+      "version": "^1.20.19"
     },
     {
       "id": "package:storybook-addon-a11y:45a03493",
@@ -2466,7 +2466,7 @@
       "from": "package:local-akimatch:5590ce5a",
       "to": "package:opennextjs-cloudflare:35157862",
       "kind": "depends_on",
-      "label": "^1.20.15",
+      "label": "^1.20.19",
       "origin": "extracted",
       "confidence": 1.0,
       "evidence": [
@@ -3261,7 +3261,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/candidate-summary-panel.tsx",
-          "line": 23
+          "line": 22
         }
       ],
       "metadata": {
@@ -3318,7 +3318,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/candidate-summary-panel.tsx",
-          "line": 15
+          "line": 14
         }
       ],
       "metadata": {
@@ -3337,7 +3337,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/candidate-summary-panel.tsx",
-          "line": 16
+          "line": 15
         }
       ],
       "metadata": {
@@ -3356,7 +3356,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/candidate-summary-panel.tsx",
-          "line": 22
+          "line": 21
         }
       ],
       "metadata": {
@@ -3512,7 +3512,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 24
+          "line": 23
         }
       ],
       "metadata": {
@@ -3588,7 +3588,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 19
+          "line": 18
         }
       ],
       "metadata": {
@@ -3607,7 +3607,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 20
+          "line": 19
         }
       ],
       "metadata": {
@@ -3626,7 +3626,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 21
+          "line": 20
         }
       ],
       "metadata": {
@@ -3645,7 +3645,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 22
+          "line": 21
         }
       ],
       "metadata": {
@@ -3664,7 +3664,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/components/response-form.tsx",
-          "line": 23
+          "line": 22
         }
       ],
       "metadata": {
@@ -3763,7 +3763,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 18
+          "line": 17
         }
       ],
       "metadata": {
@@ -3782,7 +3782,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 20
+          "line": 19
         }
       ],
       "metadata": {
@@ -3801,7 +3801,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 25
+          "line": 24
         }
       ],
       "metadata": {
@@ -3820,7 +3820,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 26
+          "line": 25
         }
       ],
       "metadata": {
@@ -3839,7 +3839,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 27
+          "line": 26
         }
       ],
       "metadata": {
@@ -3858,7 +3858,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 15
+          "line": 14
         }
       ],
       "metadata": {
@@ -3877,7 +3877,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 17
+          "line": 16
         }
       ],
       "metadata": {
@@ -3896,7 +3896,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 16
+          "line": 15
         }
       ],
       "metadata": {
@@ -3953,7 +3953,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 28
+          "line": 27
         }
       ],
       "metadata": {
@@ -3972,7 +3972,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 19
+          "line": 18
         }
       ],
       "metadata": {
@@ -3991,7 +3991,7 @@
       "evidence": [
         {
           "file": "src/app/e/[id]/page.tsx",
-          "line": 33
+          "line": 32
         }
       ],
       "metadata": {
@@ -4224,7 +4224,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 14
+          "line": 13
         }
       ],
       "metadata": {
@@ -4243,7 +4243,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 9
+          "line": 8
         }
       ],
       "metadata": {
@@ -4262,7 +4262,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 10
+          "line": 9
         }
       ],
       "metadata": {
@@ -4281,7 +4281,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 11
+          "line": 10
         }
       ],
       "metadata": {
@@ -4300,7 +4300,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 12
+          "line": 11
         }
       ],
       "metadata": {
@@ -4319,7 +4319,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 13
+          "line": 12
         }
       ],
       "metadata": {
@@ -4338,7 +4338,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 16
+          "line": 15
         }
       ],
       "metadata": {
@@ -4357,7 +4357,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 15
+          "line": 14
         }
       ],
       "metadata": {
@@ -4376,32 +4376,12 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 17
+          "line": 16
         }
       ],
       "metadata": {
         "resolution": "file",
         "specifier": "@/lib/pwa-draft-protection"
-      }
-    },
-    {
-      "id": "edge:file-src-app-page-tsx-3393394e-imports-package-lucide-react-0cab62d1-src:e783133d",
-      "from": "file:src-app-page-tsx:3393394e",
-      "to": "package:lucide-react:0cab62d1",
-      "kind": "imports",
-      "label": "imports",
-      "origin": "extracted",
-      "confidence": 1.0,
-      "evidence": [
-        {
-          "file": "src/app/page.tsx",
-          "line": 7
-        }
-      ],
-      "metadata": {
-        "resolution": "package",
-        "specifier": "lucide-react",
-        "package": "lucide-react"
       }
     },
     {
@@ -4435,7 +4415,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 8
+          "line": 7
         }
       ],
       "metadata": {
@@ -8061,7 +8041,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 153
+          "line": 132
         }
       ],
       "metadata": {
@@ -8079,7 +8059,7 @@
       "evidence": [
         {
           "file": "src/app/page.tsx",
-          "line": 149
+          "line": 128
         }
       ],
       "metadata": {

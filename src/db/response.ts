@@ -12,6 +12,10 @@ const { participants, timeSlots } = schema;
 
 type AppDb = DrizzleD1Database<typeof schema>;
 
+// Each row binds four slot fields and the two participant lookup keys.
+// D1 allows 100 bound parameters per statement.
+const SLOTS_PER_INSERT = Math.floor(100 / 6);
+
 const PARTICIPANT_LIMIT_ERROR_CODE = "AKIMATCH_EVENT_PARTICIPANTS_LIMIT";
 const SLOT_LIMIT_ERROR_CODE = "AKIMATCH_EVENT_SLOTS_LIMIT";
 
@@ -68,7 +72,7 @@ function getUserFacingLimitError(error: unknown) {
 /**
  * Replace one participant's complete response in a single D1 batch.
  *
- * The participant upsert is deliberately the first statement. The two following
+ * The participant upsert is deliberately the first statement. The following
  * statements resolve the participant ID from the unique (event_id, name) key in
  * SQL, so no participant ID read can become stale between requests. D1 executes
  * the batch as one transaction, so a failed slot insert also rolls back the
@@ -107,18 +111,20 @@ export async function persistParticipantResponse(
     .delete(timeSlots)
     .where(eq(timeSlots.participantId, participantIdForResponse));
 
-  const insertNewSlots = db.insert(timeSlots).values(
-    slots.map((slot) => ({
+  const slotInserts = [];
+  for (let offset = 0; offset < slots.length; offset += SLOTS_PER_INSERT) {
+    const rows = slots.slice(offset, offset + SLOTS_PER_INSERT).map((slot) => ({
       id: crypto.randomUUID(),
       participantId: participantIdForResponse,
       date: slot.date,
       startTime: slot.startTime,
       endTime: slot.endTime,
-    }))
-  );
+    }));
+    slotInserts.push(db.insert(timeSlots).values(rows));
+  }
 
   try {
-    await db.batch([upsertParticipant, deleteExistingSlots, insertNewSlots]);
+    await db.batch([upsertParticipant, deleteExistingSlots, ...slotInserts]);
   } catch (error) {
     const userFacingError = getUserFacingLimitError(error);
 
