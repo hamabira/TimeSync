@@ -47,9 +47,6 @@ function MobileTimeBandHeatmap({
 
   return (
     <div data-testid="mobile-time-band-heatmap" className="lg:hidden">
-      <p className="mb-2 text-xs leading-5 text-slate-500">
-        時刻を縦に表示しています。日付が多い場合は横に、時間帯は上下にスクロールできます。
-      </p>
       <div
         data-testid="mobile-time-band-scroller"
         className="max-h-[70vh] overflow-auto rounded-xl border-2 border-slate-200 bg-white"

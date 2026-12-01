@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -77,9 +76,6 @@ export function ResponseForm({
     <Card id="answer-section" className="scroll-mt-24 shadow-sm ring-1 ring-slate-200">
       <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-4">
         <CardTitle className="text-xl font-bold text-slate-900">あなたの回答</CardTitle>
-        <CardDescription>
-          参加できる日と時間を選んでください。回答後も入力内容は画面に残ります。
-        </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit} noValidate>
         <CardContent className="space-y-7 pt-6">
@@ -99,13 +95,10 @@ export function ResponseForm({
               className="h-12 max-w-md text-base"
               disabled={isSubmitting}
               aria-invalid={hasNameError}
-              aria-describedby={id + "-name-help" + (nameError ? " " + id + "-name-error" : "")}
+              aria-describedby={nameError ? id + "-name-error" : undefined}
               autoComplete="name"
               required
             />
-            <p id={id + "-name-help"} className="text-xs leading-5 text-slate-500">
-              同じイベントで同じ名前を使うと、前回の回答を更新します。
-            </p>
             {nameError ? (
               <p id={id + "-name-error"} role="alert" className="text-sm text-rose-700">{nameError}</p>
             ) : null}
@@ -132,14 +125,9 @@ export function ResponseForm({
           </div>
 
           <section aria-labelledby={id + "-date-heading"} className="space-y-4">
-            <div className="space-y-1">
-              <h3 id={id + "-date-heading"} className="text-base font-semibold text-slate-800">
-                空いている日
-              </h3>
-              <p className="text-xs leading-5 text-slate-500">
-                対象期間内の日付を選びます。時間帯は1時間単位で集計し、終了の00:00はその日の24:00として扱います。
-              </p>
-            </div>
+            <h3 id={id + "-date-heading"} className="text-base font-semibold text-slate-800">
+              空いている日
+            </h3>
 
             <fieldset disabled={isSubmitting} aria-busy={isSubmitting} className="flex min-w-0 justify-center rounded-xl border border-slate-200 bg-white p-2 disabled:opacity-70 sm:p-4">
               <legend className="sr-only">空いている日を選ぶ</legend>
@@ -299,7 +287,7 @@ export function ResponseForm({
             </a>
           ) : null}
           <p className="text-xs leading-5 text-slate-500">
-            回答した名前と空き時間は、このイベント URL を知る人に表示されます。{" "}
+            共有リンクを知っている人は、名前と回答を閲覧できます。{" "}
             <Link className="font-semibold text-blue-700 underline-offset-4 hover:underline" href="/terms">
               利用規約
             </Link>
@@ -307,7 +295,6 @@ export function ResponseForm({
             <Link className="font-semibold text-blue-700 underline-offset-4 hover:underline" href="/privacy">
               プライバシーポリシー
             </Link>
-            を確認してください。
           </p>
         </CardFooter>
       </form>

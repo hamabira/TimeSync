@@ -4,10 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createEvent } from "@/app/actions";
-import { Calendar as CalendarIcon } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -63,26 +62,9 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 py-8">
-      <section className="space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600">
-          <CalendarIcon className="h-4 w-4" />
-          空き時間の重なりが見える日程調整
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
-          みんなの空き時間、重なるところだけすぐ見える。
-        </h1>
-        <p className="max-w-2xl text-base leading-7 text-slate-600">
-          AkiMatch は、授業・バイト・サークルで予定がバラバラなグループ向けの日程調整ツールです。
-          幹事は対象期間を決めるだけで、参加者は空いている日と時間を送れます。
-        </p>
-      </section>
-
       <Card className="-mx-4 overflow-hidden rounded-none border-0 shadow-lg ring-2 ring-slate-200 sm:mx-0 sm:rounded-xl">
         <CardHeader className="bg-slate-50/50 border-b-2 border-slate-200 pb-6">
-          <CardTitle className="text-2xl font-bold text-slate-800">新しくイベントを作る</CardTitle>
-          <CardDescription className="text-base text-slate-500">
-            イベント名と対象期間を入力して、共有URLを作成してください。
-          </CardDescription>
+          <h1 className="text-2xl font-bold text-slate-800">イベントを作成</h1>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="pt-8">
@@ -128,9 +110,6 @@ export default function Home() {
               <Label htmlFor="event-date-range" className="text-base font-semibold text-slate-700">
                 対象期間 <span className="text-red-500">*</span>
               </Label>
-              <span className="text-sm text-slate-500 mb-2">
-                参加者が空き日程を提案できる範囲を指定します。
-              </span>
               <DateRangePicker value={date} onChange={setDate} />
             </div>
             </div>
@@ -145,7 +124,7 @@ export default function Home() {
               </div>
             ) : null}
             <p className="text-sm leading-6 text-slate-500">
-              作成すると、共有 URL を知る人がイベント内容を閲覧できます。{" "}
+              共有リンクを知っている人はイベントを閲覧できます。{" "}
               <Link className="font-semibold text-blue-700 underline-offset-4 hover:underline" href="/terms">
                 利用規約
               </Link>
@@ -153,7 +132,6 @@ export default function Home() {
               <Link className="font-semibold text-blue-700 underline-offset-4 hover:underline" href="/privacy">
                 プライバシーポリシー
               </Link>
-              を確認してください。
             </p>
             <Button
               type="submit"

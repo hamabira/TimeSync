@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -549,9 +548,6 @@ export default function EventPage() {
       <Card id="results-section" className="scroll-mt-24 shadow-sm ring-1 ring-slate-200">
         <CardHeader className="border-b border-slate-200 bg-slate-50/70 pb-4">
           <CardTitle className="text-xl font-bold text-slate-900">空き時間の重なり</CardTitle>
-          <CardDescription>
-            日付ごとの帯で、参加できる人が重なる時間を確認できます。
-          </CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <SelectedBandDetails

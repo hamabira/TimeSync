@@ -6,7 +6,7 @@ import { Root, type DateRange } from "react-day-picker";
 
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
 import { DateRangePicker } from "@/components/date-range-picker";
-import { touchRangeHint, touchRangeMiddleColor, useCalendarTouchRange } from "@/components/use-calendar-touch-range";
+import { calendarTouchSurface, touchRangeMiddleColor, useCalendarTouchRange } from "@/components/use-calendar-touch-range";
 import { getMaxEndDate } from "@/lib/date-range";
 
 const initialMonth = new Date(2026, 10, 1);
@@ -44,8 +44,7 @@ function MobileRangeProposal() {
   });
 
   return (
-    <div ref={setCalendar} className="w-fit select-none">
-      <p className="text-sm text-muted-foreground">{touchRangeHint}</p>
+    <div ref={setCalendar} className={`w-fit select-none ${calendarTouchSurface}`}>
       <div className="flex justify-between">
         <button data-slide-month="-1" disabled={month <= firstMonth} onClick={() => setMonth(shiftMonth(month, -1))}>前の月</button>
         <button data-slide-month="1" disabled={month >= lastMonth} onClick={() => setMonth(shiftMonth(month, 1))}>次の月</button>

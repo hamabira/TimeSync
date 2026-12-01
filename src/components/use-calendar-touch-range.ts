@@ -14,7 +14,8 @@ type Options = {
 };
 
 export const touchRangeMiddleColor = "#D4D4D8";
-export const touchRangeHint = "横や斜めにスライドで期間を選択。真上・真下へ選ぶときは日付を長押し。";
+// Reserve one-finger movement inside the calendar, but keep browser pinch-to-zoom.
+export const calendarTouchSurface = "[touch-action:pinch-zoom]";
 
 export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onCommit, onMonthSlide }: Options) {
   const showPreview = useEffectEvent(onPreview);
@@ -25,22 +26,15 @@ export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onC
     const root = calendar;
     if (!enabled || !root) return;
     const slop = 8;
-    const holdMs = 240;
     let gesture: {
       identifier: number;
       source: Element;
       anchor: Date;
       x: number;
       y: number;
-      mode: "pending" | "range" | "scroll";
+      dragging: boolean;
     } | undefined;
-    let holdTimer: ReturnType<typeof setTimeout> | undefined;
     let navTarget: Element | null = null;
-
-    function stopTimer() {
-      clearTimeout(holdTimer);
-      holdTimer = undefined;
-    }
 
     function dateAt(target: Element | null) {
       const day = target?.closest<HTMLElement>("td[data-day]:not([data-hidden])");
@@ -54,7 +48,6 @@ export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onC
     }
 
     function clearGesture(resetPreview = true) {
-      stopTimer();
       gesture?.source.removeEventListener("touchmove", move as EventListener);
       gesture?.source.removeEventListener("touchend", finish as EventListener);
       gesture?.source.removeEventListener("touchcancel", finish as EventListener);
@@ -75,42 +68,29 @@ export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onC
       if (!anchor || !touch) return;
       gesture = {
         identifier: touch.identifier, source, anchor,
-        x: touch.clientX, y: touch.clientY, mode: "pending",
+        x: touch.clientX, y: touch.clientY, dragging: false,
       };
       // The original date element can leave the DOM during month navigation.
       source.addEventListener("touchmove", move as EventListener, { passive: false });
       source.addEventListener("touchend", finish as EventListener, { passive: false });
       source.addEventListener("touchcancel", finish as EventListener);
-      holdTimer = setTimeout(() => {
-        if (gesture?.mode === "pending") {
-          gesture.mode = "range";
-          showPreview({ from: gesture.anchor, to: gesture.anchor });
-        }
-      }, holdMs);
     }
 
     function move(event: TouchEvent) {
-      if (!gesture || gesture.mode === "scroll") return;
+      if (!gesture) return;
       if (event.touches.length !== 1) {
         clearGesture();
         return;
       }
       const touch = Array.from(event.changedTouches).find(t => t.identifier === gesture?.identifier);
       if (!touch) return;
-      if (gesture.mode === "pending") {
+      if (!gesture.dragging) {
         const dx = Math.abs(touch.clientX - gesture.x);
         const dy = Math.abs(touch.clientY - gesture.y);
         if (Math.max(dx, dy) < slop) return;
-        stopTimer();
-        // A mostly vertical immediate swipe remains a native page scroll.
-        if (dy > 2 * dx) {
-          gesture.mode = "scroll";
-          return;
-        }
-        gesture.mode = "range";
+        gesture.dragging = true;
       }
-      // Use touchmove rather than changing touch-action after the gesture starts.
-      // A non-cancelable move means the browser has already claimed the scroll.
+      // touch-action reserves the gesture before it starts; cancel the synthetic tap after a drag.
       if (!event.cancelable) {
         clearGesture();
         return;
@@ -130,7 +110,7 @@ export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onC
       if (!gesture) return;
       const touch = Array.from(event.changedTouches).find(t => t.identifier === gesture?.identifier);
       if (!touch) return;
-      if (gesture.mode === "range" && event.type === "touchend") {
+      if (gesture.dragging && event.type === "touchend") {
         if (event.cancelable) event.preventDefault();
         const selected = rangeAt(gesture.anchor, document.elementFromPoint(touch.clientX, touch.clientY));
         if (selected) {
@@ -141,7 +121,7 @@ export function useCalendarTouchRange({ calendar, enabled = true, onPreview, onC
     }
 
     function contextMenu(event: MouseEvent) {
-      if (gesture && gesture.mode !== "scroll") event.preventDefault();
+      if (gesture) event.preventDefault();
     }
 
     root.addEventListener("touchstart", start, { passive: true });
