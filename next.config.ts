@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     serverActions: {
-      bodySizeLimit: "100kb",
+      bodySizeLimit: 128 * 1024,
     },
     webpackBuildWorker: false,
   },

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T18:44:01.321020+00:00",
+  "generatedAt": "2026-12-01T18:59:55.127736+00:00",
   "project": {
     "name": "akimatch",
     "root": "."
@@ -1106,6 +1106,19 @@
         "line": null
       },
       "path": "src/app/e/[id]/components/response-form.tsx"
+    },
+    {
+      "id": "file:tests-response-payload-test-mjs:4287627c",
+      "kind": "file",
+      "label": "response-payload.test.mjs",
+      "description": "Source file tests/response-payload.test.mjs",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "source": {
+        "file": "tests/response-payload.test.mjs",
+        "line": null
+      },
+      "path": "tests/response-payload.test.mjs"
     },
     {
       "id": "file:src-db-response-ts:843be764",
@@ -7922,6 +7935,84 @@
       "evidence": [
         {
           "file": "tests/pwa-updates.test.mjs",
+          "line": 2
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "node:test",
+        "package": "node:test"
+      }
+    },
+    {
+      "id": "edge:file-tests-response-payload-test-mjs-4287627c-imports-file-next-config-t:b6ef7c36",
+      "from": "file:tests-response-payload-test-mjs:4287627c",
+      "to": "file:next-config-ts:a0c2fdd2",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "tests/response-payload.test.mjs",
+          "line": 4
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "../next.config.ts"
+      }
+    },
+    {
+      "id": "edge:file-tests-response-payload-test-mjs-4287627c-imports-file-src-lib-limit:00adbaec",
+      "from": "file:tests-response-payload-test-mjs:4287627c",
+      "to": "file:src-lib-limits-ts:a47f6334",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "tests/response-payload.test.mjs",
+          "line": 5
+        }
+      ],
+      "metadata": {
+        "resolution": "file",
+        "specifier": "../src/lib/limits.ts"
+      }
+    },
+    {
+      "id": "edge:file-tests-response-payload-test-mjs-4287627c-imports-package-node-asser:2eab7e0e",
+      "from": "file:tests-response-payload-test-mjs:4287627c",
+      "to": "package:node-assert:f1a93ba5",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "tests/response-payload.test.mjs",
+          "line": 1
+        }
+      ],
+      "metadata": {
+        "resolution": "package",
+        "specifier": "node:assert/strict",
+        "package": "node:assert"
+      }
+    },
+    {
+      "id": "edge:file-tests-response-payload-test-mjs-4287627c-imports-package-node-test-:00791c8c",
+      "from": "file:tests-response-payload-test-mjs:4287627c",
+      "to": "package:node-test:a8c66a4f",
+      "kind": "imports",
+      "label": "imports",
+      "origin": "extracted",
+      "confidence": 1.0,
+      "evidence": [
+        {
+          "file": "tests/response-payload.test.mjs",
           "line": 2
         }
       ],
