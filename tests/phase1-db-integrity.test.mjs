@@ -46,6 +46,7 @@ class LocalD1Statement {
   }
 
   bind(...parameters) {
+    assert.ok(parameters.length <= 100, `D1 allows at most 100 bound parameters, got ${parameters.length}`);
     this.parameters = parameters;
     return this;
   }
@@ -255,6 +256,24 @@ test("a response overwrite keeps the participant ID and replaces all slots", asy
   assert.deepEqual(await getSlotsForParticipant(db, participants[0].id), [
     ["2026-08-15", "13:00", "14:00"],
   ]);
+});
+
+test("16, 17 and 21 slots can each be created and replaced within D1's bind limit", async () => {
+  for (const count of [16, 17, 21]) {
+    const local = createDatabase();
+    seedEvent(local);
+    const db = createAppDb(local);
+    const original = makeSlots(count);
+    const replacement = makeSlots(count, 30);
+
+    await persistParticipantResponse(db, eventId, "Alice", original);
+    const [alice] = await getParticipantRows(db);
+    assert.deepEqual(await getSlotsForParticipant(db, alice.id), responseFingerprint(original));
+
+    await persistParticipantResponse(db, eventId, "Alice", replacement);
+    assert.deepEqual(await getSlotsForParticipant(db, alice.id), responseFingerprint(replacement));
+    assert.equal(getParticipantCount(local), 1);
+  }
 });
 
 test("concurrent same-name submissions leave one complete response set", async () => {
@@ -468,6 +487,22 @@ test("participant slot formatting groups rows in one pass", () => {
       ],
     },
   ]);
+});
+
+test("event reads include the 99th and 100th participants and their slots", async () => {
+  const local = createDatabase();
+  seedEvent(local);
+  const db = createAppDb(local);
+  await addParticipantResponses(db, 98);
+  const slots = makeSlots(2);
+
+  for (const count of [99, 100]) {
+    const name = `Responder ${count}`;
+    await persistParticipantResponse(db, eventId, name, slots);
+    const participants = await getEventParticipants(db, eventId);
+    assert.equal(participants.length, count);
+    assert.deepEqual(participants.find((p) => p.name === name)?.timeSlots, slots);
+  }
 });
 
 test("event reads are bounded and deterministic for legacy over-limit data", async () => {

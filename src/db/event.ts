@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 
 import { MAX_EVENT_PARTICIPANTS, MAX_EVENT_SLOTS } from "../lib/limits.ts";
@@ -65,7 +65,10 @@ export async function getEventParticipants(db: AppDb, eventId: string) {
       ? await db
           .select()
           .from(schema.timeSlots)
-          .where(inArray(schema.timeSlots.participantId, participantIds))
+          // Bind the selected IDs once, including when the event has all 100 participants.
+          .where(sql`${schema.timeSlots.participantId} in (
+            select value from json_each(${JSON.stringify(participantIds)})
+          )`)
           .orderBy(
             asc(schema.timeSlots.participantId),
             asc(schema.timeSlots.date),
