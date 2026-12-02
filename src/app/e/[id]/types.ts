@@ -1,13 +1,17 @@
 import type { DateOnly } from "@/lib/date-only";
 
-export type TimeSlotDraft = {
-  id: string;
-  date: DateOnly;
+type SlotTimes = {
   startTime: string;
   endTime: string;
 };
 
-export type TimeSlotField = "startTime" | "endTime";
+export type TimeSlotDraft = SlotTimes & {
+  id: string;
+  date: DateOnly;
+  previousTimes?: SlotTimes;
+};
+
+export type TimeSlotUpdate = Partial<Omit<TimeSlotDraft, "id" | "date">>;
 
 export type NoticeState =
   | {

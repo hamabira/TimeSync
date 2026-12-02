@@ -23,7 +23,7 @@ import {
 } from "./components/candidate-summary-panel";
 import { EventOverviewHeader } from "./components/event-overview-header";
 import { ResponseForm } from "./components/response-form";
-import type { CopyState, NoticeState, TimeSlotDraft, TimeSlotField } from "./types";
+import type { CopyState, NoticeState, TimeSlotDraft, TimeSlotUpdate } from "./types";
 import {
   dateOnlyToDate,
   dateToDateOnly,
@@ -214,11 +214,6 @@ export default function EventPage() {
       nextSlots.push(...slots);
       deselectedSlots.current.delete(date);
     }
-    const retainedSlotIds = new Set(nextSlots.map((slot) => slot.id));
-    setSlotErrors((previous) =>
-      Object.fromEntries(Object.entries(previous).filter(([slotId]) => retainedSlotIds.has(slotId)))
-    );
-
     if (exceedsLimit) {
       setNotice({
         type: "error",
@@ -244,9 +239,9 @@ export default function EventPage() {
     setTimeSlots((previous) => [...previous, createDefaultSlot(date)]);
   };
 
-  const updateTimeSlot = (id: string, field: TimeSlotField, value: string) => {
+  const updateTimeSlot = (id: string, changes: TimeSlotUpdate) => {
     setTimeSlots((previous) =>
-      previous.map((slot) => (slot.id === id ? { ...slot, [field]: value } : slot))
+      previous.map((slot) => (slot.id === id ? { ...slot, ...changes } : slot))
     );
     setSlotErrors((previous) => {
       if (!previous[id]) {
@@ -340,11 +335,14 @@ export default function EventPage() {
     const invalidSlots = timeSlots.filter(
       (slot) => !parseTimeRange(slot.startTime, slot.endTime)
     );
-    setSlotErrors(
-      Object.fromEntries(
-        invalidSlots.map((slot) => [slot.id, "終了時刻は開始時刻より後にしてください。"])
-      )
-    );
+    if (invalidSlots.length > 0) {
+      setSlotErrors((previous) => ({
+        ...previous,
+        ...Object.fromEntries(
+          invalidSlots.map((slot) => [slot.id, "終了時刻は開始時刻より後にしてください。"])
+        ),
+      }));
+    }
 
     if (!normalizedName) {
       setNameError("お名前を入力してください。");
@@ -386,6 +384,7 @@ export default function EventPage() {
       }
 
       deselectedSlots.current.clear();
+      setSlotErrors({});
       setSavedDraftKey(createResponseDraftKey(normalizedName, submittedSlots));
       setHasSavedResponse(true);
       const submittedParticipant = {

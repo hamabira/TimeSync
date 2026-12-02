@@ -173,3 +173,15 @@ test("an explicit all-day response covers all 24 hourly cells and counts once", 
     { date, startHour: 0, endHour: 24, attendeeNames: ["A"], count: 1 },
   ]);
 });
+
+test("all-day and split availability rank the last hour together", () => {
+  const allDay = participant("a", "A", "00:00", "24:00");
+  const split = participant("b", "B", "23:00", "23:30");
+  split.timeSlots.push({ date, startTime: "23:30", endTime: "00:00" });
+  const [row] = buildTimeBandRows([allDay, split]);
+
+  assert.deepEqual(row.cells.map((cell) => cell.count), [...Array(23).fill(1), 2]);
+  assert.deepEqual(buildTopSegments([row])[0], {
+    date, startHour: 23, endHour: 24, attendeeNames: ["A", "B"], count: 2,
+  });
+});

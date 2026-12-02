@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type FormEventHandler } from "react";
+import { useId, type FormEventHandler } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { dateOnlyToDate, type DateOnly } from "@/lib/date-only";
 import { isAllDayRange, MAX_RESPONSE_SLOTS, type ParticipantRecord } from "@/lib/scheduling";
 import { cn } from "@/lib/utils";
-import type { NoticeState, TimeSlotDraft, TimeSlotField } from "../types";
+import type { NoticeState, TimeSlotDraft, TimeSlotUpdate } from "../types";
 
 type ResponseFormProps = {
   eventStartDate: Date;
@@ -38,7 +38,7 @@ type ResponseFormProps = {
   onSubmit: FormEventHandler<HTMLFormElement>;
   onSelectDates: (dates: Date[] | undefined) => void;
   onAddTimeSlot: (date: DateOnly) => void;
-  onUpdateTimeSlot: (id: string, field: TimeSlotField, value: string) => void;
+  onUpdateTimeSlot: (id: string, changes: TimeSlotUpdate) => void;
   onRemoveTimeSlot: (id: string) => void;
   onUserNameChange: (value: string) => void;
   onLoadPreviousResponse: () => void;
@@ -53,7 +53,6 @@ function AllDayToggle({ slot, disabled, onUpdate }: {
   disabled: boolean;
   onUpdate: ResponseFormProps["onUpdateTimeSlot"];
 }) {
-  const previousTimes = useRef({ startTime: "19:00", endTime: "21:00" });
   return (
     <label className="flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-slate-700">
       <input
@@ -62,10 +61,18 @@ function AllDayToggle({ slot, disabled, onUpdate }: {
         checked={isAllDayRange(slot.startTime, slot.endTime)}
         disabled={disabled}
         onChange={(event) => {
-          const checked = event.target.checked;
-          if (checked) previousTimes.current = { startTime: slot.startTime, endTime: slot.endTime };
-          onUpdate(slot.id, "startTime", checked ? "00:00" : previousTimes.current.startTime);
-          onUpdate(slot.id, "endTime", checked ? "24:00" : previousTimes.current.endTime);
+          if (event.target.checked) {
+            onUpdate(slot.id, {
+              startTime: "00:00",
+              endTime: "24:00",
+              previousTimes: { startTime: slot.startTime, endTime: slot.endTime },
+            });
+          } else {
+            onUpdate(slot.id, {
+              ...(slot.previousTimes ?? { startTime: "19:00", endTime: "21:00" }),
+              previousTimes: undefined,
+            });
+          }
         }}
       />
       終日（0:00〜24:00）
@@ -228,7 +235,7 @@ export function ResponseForm({
                                       id={startId}
                                       type={allDay ? "text" : "time"}
                                       value={slot.startTime}
-                                      onChange={(event) => onUpdateTimeSlot(slot.id, "startTime", event.target.value)}
+                                      onChange={(event) => onUpdateTimeSlot(slot.id, { startTime: event.target.value })}
                                       className="h-11 min-w-0 w-full px-2 text-base"
                                       disabled={isSubmitting || allDay}
                                       aria-invalid={Boolean(slotError)}
@@ -243,7 +250,7 @@ export function ResponseForm({
                                       id={endId}
                                       type={allDay ? "text" : "time"}
                                       value={slot.endTime}
-                                      onChange={(event) => onUpdateTimeSlot(slot.id, "endTime", event.target.value)}
+                                      onChange={(event) => onUpdateTimeSlot(slot.id, { endTime: event.target.value })}
                                       className="h-11 min-w-0 w-full px-2 text-base"
                                       disabled={isSubmitting || allDay}
                                       aria-invalid={Boolean(slotError)}
