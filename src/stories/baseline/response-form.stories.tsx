@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEventHandler } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ResponseForm } from "@/app/e/[id]/components/response-form";
-import type { NoticeState, TimeSlotDraft, TimeSlotField } from "@/app/e/[id]/types";
+import type { NoticeState, TimeSlotDraft, TimeSlotUpdate } from "@/app/e/[id]/types";
 import { dateOnlyToDate, dateToDateOnly } from "@/lib/date-only";
 import { MAX_RESPONSE_SLOTS, normalizeParticipantName, parseTimeRange } from "@/lib/scheduling";
 import { fixtureEvent, fixtureParticipants } from "../fixtures";
@@ -78,9 +78,9 @@ function ResponseFormReview({ state }: ResponseFormReviewProps) {
     ]);
   };
 
-  const handleUpdateTimeSlot = (id: string, field: TimeSlotField, value: string) => {
+  const handleUpdateTimeSlot = (id: string, changes: TimeSlotUpdate) => {
     setTimeSlots((previous) =>
-      previous.map((slot) => (slot.id === id ? { ...slot, [field]: value } : slot))
+      previous.map((slot) => (slot.id === id ? { ...slot, ...changes } : slot))
     );
     setSlotErrors((previous) => {
       const next = { ...previous };

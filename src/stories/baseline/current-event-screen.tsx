@@ -24,7 +24,7 @@ import {
 import { BestCandidateSummary, CandidateSummaryPanel, SelectedBandDetails } from "@/app/e/[id]/components/candidate-summary-panel";
 import { EventOverviewHeader } from "@/app/e/[id]/components/event-overview-header";
 import { ResponseForm } from "@/app/e/[id]/components/response-form";
-import type { CopyState, NoticeState, TimeSlotDraft, TimeSlotField } from "@/app/e/[id]/types";
+import type { CopyState, NoticeState, TimeSlotDraft, TimeSlotUpdate } from "@/app/e/[id]/types";
 
 import { fixtureEvent, fixtureParticipants } from "../fixtures";
 
@@ -141,9 +141,9 @@ export function CurrentEventScreen({
     setNotice(null);
   };
 
-  const updateTimeSlot = (id: string, field: TimeSlotField, value: string) => {
+  const updateTimeSlot = (id: string, changes: TimeSlotUpdate) => {
     setTimeSlots((previous) =>
-      previous.map((slot) => (slot.id === id ? { ...slot, [field]: value } : slot))
+      previous.map((slot) => (slot.id === id ? { ...slot, ...changes } : slot))
     );
     setHasSavedResponse(false);
     setSlotErrors((previous) => {
